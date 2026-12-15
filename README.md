@@ -27,9 +27,10 @@ Run `:checkhealth kickstart` to verify all of the above at once — each optiona
 | `init.lua` | Loads every module in dependency order |
 | `lua/config/options.lua` | Leaders, globals, and editor options |
 | `lua/config/shell.lua` | Shared Bash, Command Prompt, and PowerShell profiles |
-| `lua/config/keymaps.lua` | Global mappings and diagnostics |
+| `lua/config/keymaps.lua` | Global mappings (windows, buffers, terminals) and diagnostics |
 | `lua/config/autocmds.lua` | General autocmds: yank highlight, terminal highlight, trim-trailing-whitespace on save |
 | `lua/config/pack.lua` | `vim.pack` build hooks and GitHub URL helper |
+| `lua/config/theme.lua` | Remembers the colorscheme picked with `<leader>uc` |
 | `lua/plugins/ui.lua` | Theme, Bufferline, statusline, Gitsigns, Which-key, and Mini |
 | `lua/plugins/telescope.lua` | Search, picker, buffer, and LSP picker mappings |
 | `lua/plugins/lsp.lua` | LSP attachment, servers, Fidget, and Mason |
@@ -38,7 +39,11 @@ Run `:checkhealth kickstart` to verify all of the above at once — each optiona
 | `lua/plugins/completion.lua` | Blink completion and LuaSnip |
 | `lua/plugins/treesitter.lua` | Parser installation, attachment, and folding |
 | `lua/plugins/neo-tree.lua` | File explorer setup |
+| `lua/plugins/markdown.lua` | render-markdown.nvim: in-buffer Markdown rendering (`<leader>um`) |
+| `lua/plugins/grug-far.lua` | grug-far.nvim: project-wide search and replace, loaded on first use |
 | `lua/custom/terminal.lua` | Persistent split terminals and floating commands |
+| `lua/custom/lazygit.lua` | `lazygit` float whose file keys open in this Neovim |
+| `lua/custom/buffer.lua` | Buffer delete that leaves its windows open |
 | `lua/custom/plugins/init.lua` | Auto-loads any extra plugin files dropped into `lua/custom/plugins/` |
 | `lua/kickstart/health.lua` | `:checkhealth kickstart` — Neovim version, required/optional external tools, and shell-profile resolution |
 
@@ -104,10 +109,20 @@ Useful forms:
 | `<leader>bn` | Open the next buffer |
 | `<leader>bp` | Open the previous buffer |
 | `<leader>bd` | Delete the current buffer, leaving its window in place |
+| `<leader>ba` | Delete every buffer except the current one; buffers with unsaved changes are kept |
 | `<leader>bb` | Create a new empty buffer |
 | `<leader>sb` | Search open buffers with Telescope |
 
 Deleting a buffer never takes its window with it. `:bdelete` on its own closes every window showing the buffer, so with the terminal panel open the editor window above it would disappear and the 12-line panel would stretch over the whole screen. `<leader>bd` points those windows at something else first -- the buffer they were on before, the next one in the buffer list, or an empty buffer once the last file is gone -- so the split layout survives the delete. `lua/custom/buffer.lua` has it.
+
+## Interface
+
+| Key | Action |
+| --- | --- |
+| `<leader>uc` | Pick a colorscheme with live preview |
+| `<leader>um` | Toggle Markdown rendering in the current buffer |
+
+The colorscheme chosen with `<leader>uc` is written to `theme.txt` in Neovim's data directory (`lua/config/theme.lua`) and loaded on the next start, so switching themes never shows up in `git status`.
 
 ## File explorer
 
@@ -134,7 +149,8 @@ Useful commands:
 | Normal/Visual | `<leader>sw` | Search for the word under the cursor or selection |
 | Normal | `<leader>sg` | Search project text with live grep, with ripgrep flag support (live-grep-args) |
 | Normal | `<leader>sd` | Search diagnostics |
-| Normal | `<leader>sr` | Resume the previous Telescope picker |
+| Normal | `<leader>sR` | Resume the previous Telescope picker |
+| Normal | `<leader>sr` | Open grug-far for project-wide search and replace |
 | Normal | `<leader>s.` | Search recently opened files |
 | Normal | `<leader>sc` | Search available commands |
 | Normal | `<leader>sn` | Search files in the Neovim configuration |
@@ -142,6 +158,8 @@ Useful commands:
 | Normal | `<leader>s/` | Live-grep only the currently open files |
 
 Use `:Telescope keymaps` to inspect all active mappings or `:Telescope builtin` to choose any available picker.
+
+`<leader>sr` opens [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim), a search-and-replace buffer for the whole project. It is loaded on first use of `:GrugFar` or `:GrugFarWithin` (`lua/plugins/grug-far.lua`).
 
 `<leader>sg` uses [telescope-live-grep-args.nvim](https://github.com/nvim-telescope/telescope-live-grep-args.nvim), which lets ripgrep flags be typed directly into the prompt.
 

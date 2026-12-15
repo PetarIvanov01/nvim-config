@@ -7,6 +7,47 @@ local map = vim.keymap.set
 map('n', '<s-h>', '<cmd>BufferLineCyclePrev<cr>', { desc = 'previous buffer' })
 map('n', '<s-l>', '<cmd>BufferLineCycleNext<cr>', { desc = 'next buffer' })
 
+local buffer = require 'custom.buffer'
+
+map('n', '<leader>bn', '<cmd>bnext<cr>', {
+  desc = '[b]uffer [n]ext',
+})
+
+map('n', '<leader>bp', '<cmd>bprevious<cr>', {
+  desc = '[b]uffer [p]revious',
+})
+
+map('n', '<leader>bd', function()
+  local deleted, reason = buffer.remove()
+
+  if not deleted then vim.notify(reason, vim.log.levels.WARN) end
+end, {
+  desc = '[b]uffer [d]elete',
+})
+
+map('n', '<leader>bb', '<cmd>enew<cr>', {
+  desc = '[b]uffer new',
+})
+
+map('n', '<leader>ba', function()
+  local current = vim.api.nvim_get_current_buf()
+  local closed, kept = 0, 0
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= current and vim.bo[buf].buflisted then
+      if buffer.remove(buf) then
+        closed = closed + 1
+      else
+        kept = kept + 1
+      end
+    end
+  end
+  if kept > 0 then
+    vim.notify(('closed %d buffers, kept %d unsaved'):format(closed, kept), vim.log.levels.WARN)
+  end
+end, {
+  desc = '[b]uffer close [a]ll but current',
+})
+
 map('n', '<leader>v', '<cmd>vsplit<cr>', { desc = 'vertical split' })
 
 map('n', '<leader>h', '<c-w>h', { desc = 'window left' })
