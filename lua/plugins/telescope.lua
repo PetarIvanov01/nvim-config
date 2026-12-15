@@ -92,47 +92,6 @@ vim.keymap.set(
 
 vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = '[s]earch [n]eovim files' })
 
-local buffer = require 'custom.buffer'
-
-vim.keymap.set('n', '<leader>bn', '<cmd>bnext<cr>', {
-  desc = '[b]uffer [n]ext',
-})
-
-vim.keymap.set('n', '<leader>bp', '<cmd>bprevious<cr>', {
-  desc = '[b]uffer [p]revious',
-})
-
-vim.keymap.set('n', '<leader>bd', function()
-  local deleted, reason = buffer.remove()
-
-  if not deleted then vim.notify(reason, vim.log.levels.WARN) end
-end, {
-  desc = '[b]uffer [d]elete',
-})
-
-vim.keymap.set('n', '<leader>bb', '<cmd>enew<cr>', {
-  desc = '[b]uffer new',
-})
-
-vim.keymap.set('n', '<leader>ba', function()
-  local current = vim.api.nvim_get_current_buf()
-  local closed, kept = 0, 0
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if buf ~= current and vim.bo[buf].buflisted then
-      if buffer.remove(buf) then
-        closed = closed + 1
-      else
-        kept = kept + 1
-      end
-    end
-  end
-  if kept > 0 then
-    vim.notify(('closed %d buffers, kept %d unsaved'):format(closed, kept), vim.log.levels.WARN)
-  end
-end, {
-  desc = '[b]uffer close [a]ll but current',
-})
-
 vim.keymap.set('n', '<leader>sb', require('telescope.builtin').buffers, {
   desc = '[s]earch [b]uffers',
 })

@@ -170,6 +170,7 @@ Mark workflow across files: set `mA` in the source file â†’ navigate anywhere â†
 | `<S-l>` (`L`) / `<leader>bn` | Next buffer |
 | `<leader>bb` | New empty buffer |
 | `<leader>bd` | Delete current buffer; its window stays and shows the next one |
+| `<leader>ba` | Delete every buffer but the current one; unsaved ones are kept |
 | `<leader>sb` | Search buffers with Telescope |
 | `:buffers` | List buffers; jump with `:buffer {number}` |
 | `:b#` | Switch to alternate buffer |
@@ -194,7 +195,8 @@ Mark workflow across files: set `mA` in the source file â†’ navigate anywhere â†
 | `<leader>sk` | Search active keymaps |
 | `<leader>ss` | Select a Telescope picker |
 | `<leader>sd` | Search diagnostics |
-| `<leader>sr` | Resume previous picker |
+| `<leader>sR` | Resume previous picker |
+| `<leader>sr` | Project-wide search and replace (grug-far) |
 | `<leader>s.` | Search recent files |
 | `<leader>sc` | Search commands |
 | `<leader>sn` | Search Neovim configuration files |
@@ -363,14 +365,17 @@ Treesitter calculates folds; files start fully open.
 | `\` inside Neo-tree | Close Neo-tree window |
 | `:Neotree reveal` | Reveal current file |
 | `:Neotree toggle reveal` | Toggle explorer and reveal current file |
+| `<leader>uc` | Pick a colorscheme with live preview; the choice is remembered |
+| `<leader>um` | Toggle Markdown rendering in the current buffer |
 
 ## Custom terminals and Git
 
 | Key | Action |
 | --- | --- |
-| `<leader>tt` | Toggle managed terminal split |
-| `<leader>tf` | Focus managed terminal split without toggling it closed |
+| ``<leader>` `` | Focus the terminal split, or hide it when it already has focus |
+| `<leader>tf` | Terminal full screen on its own tab page; again to close it |
 | `<leader>tn` | Create another terminal |
+| `<leader>tv` | Create a terminal in a vertical split beside the current pane |
 | `<leader>t]` / `<leader>t[` | Next / previous managed terminal |
 | `<leader>tc` | Close current managed terminal; last one is protected |
 | `<leader>gg` | Open Lazygit in floating terminal |
