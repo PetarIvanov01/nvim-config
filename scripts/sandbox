@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Run this config against a throwaway copy of Neovim's data directory.
+#
+#   scripts/sandbox test [file]   run the test suite (or one test file) headless
+#   scripts/sandbox open [args]   start an interactive Neovim in the sandbox
+#   scripts/sandbox reset         delete the sandbox; the next run seeds it again
+#   scripts/sandbox path          print where the sandbox lives
+#
+# The config under test is this checkout, whatever directory it sits in. Data,
+# state and cache go to the sandbox instead of the real nvim-data, so plugin
+# updates, shada, undo files, logs and the saved theme never leak either way.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Git Bash hands Neovim POSIX-looking paths unless they are converted.
+native() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+
+local_data="${LOCALAPPDATA:-$HOME/.local/share}"
+
+# Kept short and directly under the home directory on purpose. Neovim's Lua
+# bytecode cache names each file after the full path of its source, with every
+# slash tripled into `%2f`, so a sandbox a few directories deeper pushes those
+# names past Windows' 260-character limit and startup dies with ENOENT.
+sandbox="${NVIM_SANDBOX_DIR:-$(native "${USERPROFILE:-$HOME}")/.nvim-sandbox}"
+
+# stdpath('config') is $XDG_CONFIG_HOME/$NVIM_APPNAME, so naming the app after
+# this directory makes Neovim read the checkout itself rather than a copy.
+export NVIM_APPNAME="$(basename "$repo")"
+export XDG_CONFIG_HOME="$(native "$(dirname "$repo")")"
+export XDG_DATA_HOME="$sandbox/data"
+export XDG_STATE_HOME="$sandbox/state"
+export XDG_CACHE_HOME="$sandbox/cache"
+export NVIM_SANDBOX=1
+
+data="$XDG_DATA_HOME/$NVIM_APPNAME"
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) data="$data-data" ;; esac
+
+# Plugins, treesitter parsers and Mason's servers are copied from the real data
+# directory once, so the sandbox starts offline and with the pinned versions.
+# Copied, not linked: nothing done in the sandbox can reach the originals.
+seed() {
+  [ -d "$data/site" ] && return 0
+
+  local real="$(native "$local_data")/nvim-data"
+  [ -d "$real" ] || real="$HOME/.local/share/nvim"
+
+  mkdir -p "$data" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
+
+  if [ ! -d "$real/site" ]; then
+    echo "sandbox: no real data directory to copy from; plugins will be installed on first start" >&2
+    return 0
+  fi
+
+  echo "sandbox: seeding $data from $real (one time)" >&2
+  cp -r "$real/site" "$data/site"
+  if [ -d "$real/mason" ]; then cp -r "$real/mason" "$data/mason"; fi
+}
+
+cmd="${1:-test}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  test)
+    seed
+    cd "$repo"
+    if [ $# -gt 0 ]; then
+      run="MiniTest.run_file([[$1]])"
+    else
+      run="MiniTest.run()"
+    fi
+    exec nvim --headless -u tests/init.lua -c "lua require('mini.test').setup()" -c "lua $run"
+    ;;
+  open)
+    seed
+    exec nvim "$@"
+    ;;
+  reset)
+    case "$sandbox" in
+      */.nvim-sandbox | "${NVIM_SANDBOX_DIR:-}") rm -rf "$sandbox" && echo "removed $sandbox" ;;
+      *) echo "refusing to delete unexpected path: $sandbox" >&2 && exit 1 ;;
+    esac
+    ;;
+  path)
+    echo "$sandbox"
+    ;;
+  *)
+    sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac
