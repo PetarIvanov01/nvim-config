@@ -1,1 +1,4 @@
 scripts/sandbox text eol=lf
+# vim.pack writes this file with LF endings; keep the checkout the same so a
+# plugin install does not show up as a change.
+nvim-pack-lock.json text eol=lf
