@@ -82,7 +82,18 @@ map({ 'n' }, '<leader>t]', terminal.next, { desc = 'next terminal' })
 map({ 'n' }, '<leader>t[', terminal.prev, { desc = 'previous terminal' })
 map({ 'n' }, '<leader>tc', terminal.close, { desc = 'close current terminal' })
 
-map('n', '<esc>', '<cmd>nohlsearch<cr>')
+-- Neovim 0.13's multicursor (`Q`, `zq{motion}`, see `:help multicursor`) is
+-- cleared with CTRL-L by default, but <C-l> is "focus the right window" further
+-- down. <Esc> takes the job over: it already clears the search highlight, and
+-- it is the key every multicursor plugin uses to get back to one cursor.
+-- Clearing the namespace is the documented way to do it (`:help mcursor-clear`)
+-- and is a no-op on 0.12, where nothing ever writes to it.
+local multicursor_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+
+map('n', '<esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, multicursor_ns, 0, -1)
+end, { desc = 'clear search highlight and multicursors' })
 
 vim.diagnostic.config {
   update_in_insert = false,

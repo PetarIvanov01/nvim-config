@@ -278,6 +278,20 @@ On Neovim 0.12, inline diagnostics (`virtual_lines`, current line only) don't wr
 | `:cdo {command}` | Run command for each quickfix entry |
 | `:cfdo {command}` | Run command once per file in quickfix list |
 
+## Built-in multiple cursors (Neovim 0.13)
+
+| Key | Action |
+| --- | --- |
+| `Q` | Add or remove a cursor at the cursor position |
+| Visual `Q` | Put a cursor on every selected line |
+| `zq{motion}` | Put a cursor at every repeat of the motion: `zq*` on every match of the word under the cursor, `zqw` on every word |
+| `]C` / `[C` | Jump to the next / previous cursor |
+| `q=` | Toggle follow mode, where motions move every cursor |
+| `gQ` | Bring back the previous set of cursors |
+| `<Esc>` | Clear all cursors (and the search highlight) |
+
+Place the cursors, then edit as usual; `u` undoes every cursor's edit at once. `Q` no longer replays the last macro -- use `@@`.
+
 ## Visual Multi — multicursor
 
 The permanent Visual Multi prefix is **two backslashes**. Press multi-key sequences quickly because a single `\` is also the Neo-tree mapping prefix.

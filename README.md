@@ -266,6 +266,22 @@ Completion sources are LSP, filesystem paths, and LuaSnip snippets. Documentatio
 | Normal | `gsr` | Replace surrounding characters |
 | Normal | `gsn` | Change the number of lines searched for surroundings |
 
+## Multiple cursors
+
+Neovim 0.13 has multiple cursors built in (`:help multicursor`). Place the cursors, then edit as usual: Normal-mode commands and Insert-mode typing happen at every cursor, and `u` undoes all of them at once.
+
+| Mode | Key | Action |
+| --- | --- | --- |
+| Normal | `Q` | Add or remove a cursor at the cursor position |
+| Visual | `Q` | Put a cursor on every selected line |
+| Normal | `zq{motion}` | Put a cursor at every repeat of the motion: `zq*` on every match of the word under the cursor, `zqw` on every word |
+| Normal | `]C` / `[C` | Jump to the next / previous cursor |
+| Normal | `q=` | Toggle follow mode, where motions move every cursor |
+| Normal | `gQ` | Bring back the previous set of cursors |
+| Normal | `<Esc>` | Clear all cursors (and the search highlight) |
+
+Neovim clears cursors with `<C-l>` by default, but that key focuses the window to the right here, so `<Esc>` in Normal mode does it instead (`lua/config/keymaps.lua`). `Q` no longer replays the last recorded macro; use `@@` or `@{register}` for that.
+
 `vim-visual-multi` is installed with its upstream default mappings. Use `:help vm-mappings` for its complete multi-cursor key reference.
 
 ## Folding
