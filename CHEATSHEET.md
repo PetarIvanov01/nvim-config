@@ -266,7 +266,7 @@ servers attach to.
 
 `vtsls` only ever type-checks with its own bundled TypeScript, never the project's pinned version — `:TSC` ([tsc.nvim](https://github.com/dmmulroy/tsc.nvim)) runs the real compiler instead, on demand only.
 
-Inline diagnostics (`virtual_lines`, current line only) don't wrap a long message, by design -- they scroll instead (`'wrap'` does not apply to virtual lines). `<leader>d` opens the same kind of floating window as `K`/hover, which does wrap, so it's the reliable way to read a long TypeScript error in full.
+On Neovim 0.12, inline diagnostics (`virtual_lines`, current line only) don't wrap a long message, by design -- they scroll instead (`'wrap'` does not apply to virtual lines). `<leader>d` opens the same kind of floating window as `K`/hover, which does wrap, so it's the reliable way to read a long TypeScript error in full.
 
 ## Quickfix list
 

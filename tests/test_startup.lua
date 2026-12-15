@@ -100,6 +100,17 @@ T['defines its commands'] = function()
   eq(missing, {})
 end
 
+T['highlights a yank without errors'] = function()
+  -- The config yanks to the system clipboard. A test must not overwrite what
+  -- is on it, and the clipboard tool can stall a headless child.
+  child.o.clipboard = ''
+  child.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two' })
+  child.type_keys 'yy'
+
+  eq(child.v.errmsg, '')
+  eq(child.fn.getreg '"', 'one\n')
+end
+
 T['selects a shell that exists'] = function() eq(child.fn.executable(child.o.shell), 1) end
 
 return T

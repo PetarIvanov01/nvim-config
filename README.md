@@ -6,7 +6,7 @@ See [CHEATSHEET.md](CHEATSHEET.md) for the command and key reference
 
 ## Requirements
 
-- Neovim 0.12 or newer
+- Neovim 0.12 or newer (checked on 0.12.4 and 0.13.0)
 - Git
 - [ripgrep](https://github.com/BurntSushi/ripgrep) for Telescope live grep
 - [lazygit](https://github.com/jesseduffield/lazygit) for the floating Git interface
@@ -216,7 +216,7 @@ Configured language servers:
 
 Use `:Mason` to inspect installed language tooling. Diagnostic jumps use Neovim's normal diagnostic mappings; the configuration opens a rounded diagnostic float after a jump.
 
-A long diagnostic message (a TypeScript union type, especially) can run off the edge of the window: inline diagnostics (`virtual_lines`, scoped to the current line only — other lines just get an underline) don't wrap, by design — `'wrap'` does not apply to virtual lines (`:h nvim_buf_set_extmark()`). `<leader>d` is the reliable way to read one in full: it opens the same kind of floating window as hover, which does wrap. Press it once to see the float, press it again to move the cursor inside — from there it's a normal (read-only) buffer, so `y`/visual-select copies out of it normally.
+A long diagnostic message (a TypeScript union type, especially) can run off the edge of the window on Neovim 0.12 (0.13 wraps it): inline diagnostics (`virtual_lines`, scoped to the current line only — other lines just get an underline) don't wrap, by design — `'wrap'` does not apply to virtual lines (`:h nvim_buf_set_extmark()`). `<leader>d` is the reliable way to read one in full: it opens the same kind of floating window as hover, which does wrap. Press it once to see the float, press it again to move the cursor inside — from there it's a normal (read-only) buffer, so `y`/visual-select copies out of it normally.
 
 Neovim 0.12 ships a native `:lsp` command, which makes nvim-lspconfig skip its `plugin/` script — so `:LspInfo` and `:LspStart`/`:LspStop`/`:LspRestart` do not exist (`:lsp` and `:checkhealth vim.lsp` replace them). `:LspLog` is redefined in `lua/plugins/lsp.lua` to open the client log at its newest entries. `:LspEslintFixAll` and `:LspOxlintFixAll` are unaffected — those are buffer-local commands created from each server's `on_attach`, not from the skipped `plugin/` script.
 
@@ -314,6 +314,8 @@ Inside `lazygit`, `o` and `e` open the file under the cursor in this Neovim, in 
 | `scripts/sandbox path` | Print where the sandbox lives |
 
 It is a Bash script: run it from Git Bash, or as `bash scripts/sandbox test` from PowerShell.
+
+Set `NVIM_BIN` to the path of another `nvim` to run any of these with it instead of the one on `PATH` -- the way to try a new Neovim release, unpacked in a side folder, against this config and its tests before installing it.
 
 The first run copies `site/` (plugins and treesitter parsers) and `mason/` from the real data directory, which takes a couple of minutes; after that the sandbox starts offline with the same pinned plugins. They are copied rather than linked, so `:lua vim.pack.update()` in the sandbox is a safe way to try a plugin update before doing it for real. Two things are shared all the same. The config is the checkout itself, so a plugin install or update inside the sandbox rewrites the tracked `nvim-pack-lock.json`. And Mason's launcher shims hold absolute paths, so the copied ones still start the language servers installed in the real data directory.
 

@@ -92,16 +92,13 @@ vim.diagnostic.config {
   -- virtual_text renders inline at end-of-line with no wrapping and no
   -- affordance to see the rest -- a long TypeScript message (union types
   -- especially) just runs off the window edge with nothing visibly wrong.
-  -- virtual_lines at least moves it off the code line and onto its own,
-  -- horizontally scrollable one (Neovim's virt_lines default to
-  -- `virt_lines_overflow = 'scroll'`, confirmed in vim/diagnostic.lua) --
-  -- better, but still not wrapped: 'wrap' does not apply to virtual lines
-  -- (see `:h nvim_buf_set_extmark()`). current_line keeps every other
-  -- diagnostic in the buffer as just an underline (still configured above).
-  -- For a guaranteed, fully wrapped read of a long message, use <leader>d
-  -- below -- it opens the same kind of floating window as hover, which
-  -- genuinely soft-wraps by default (vim/lsp/util.lua: `opts.wrap = opts.wrap
-  -- ~= false`).
+  -- virtual_lines moves it off the code line and onto its own. On Neovim 0.13
+  -- that line wraps (`virtual_lines.overflow` defaults to 'auto'; checked by
+  -- reading the screen with a 130-character message in a 60-column window). On
+  -- 0.12 it only scrolls horizontally, and <leader>d below is the way to read
+  -- a long message in full. current_line keeps every other diagnostic in the
+  -- buffer as just an underline (still configured above); since 0.13 it is
+  -- applied on CursorHold, so the line appears after 'updatetime'.
   virtual_text = false,
   virtual_lines = { current_line = true },
   jump = {

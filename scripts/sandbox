@@ -6,6 +6,9 @@
 #   scripts/sandbox reset         delete the sandbox; the next run seeds it again
 #   scripts/sandbox path          print where the sandbox lives
 #
+# Set NVIM_BIN to run a Neovim other than the one on PATH, for example to try
+# a new release unpacked in a side folder before installing it.
+#
 # The config under test is this checkout, whatever directory it sits in. Data,
 # state and cache go to the sandbox instead of the real nvim-data, so plugin
 # updates, shada, undo files, logs and the saved theme never leak either way.
@@ -59,23 +62,46 @@ seed() {
   if [ -d "$real/mason" ]; then cp -r "$real/mason" "$data/mason"; fi
 }
 
+nvim="${NVIM_BIN:-nvim}"
+
+# The bytecode cache is written by one LuaJIT and is not valid for another, so
+# it is dropped whenever the sandbox is entered with a different Neovim.
+fresh_cache() {
+  local stamp="$sandbox/nvim-version" version
+  version="$("$nvim" --version | head -n 3)"
+
+  if [ "$(cat "$stamp" 2>/dev/null)" != "$version" ]; then
+    rm -rf "$XDG_CACHE_HOME"
+    mkdir -p "$XDG_CACHE_HOME"
+    printf '%s
+' "$version" >"$stamp"
+  fi
+}
+
 cmd="${1:-test}"
 [ $# -gt 0 ] && shift
 
 case "$cmd" in
   test)
     seed
+    fresh_cache
     cd "$repo"
     if [ $# -gt 0 ]; then
       run="MiniTest.run_file([[$1]])"
     else
       run="MiniTest.run()"
     fi
-    exec nvim --headless -u tests/init.lua -c "lua require('mini.test').setup()" -c "lua $run"
+    # mini.test exits by itself once the cases have run. An error before that --
+    # a test file that does not parse, say -- would leave a headless Neovim
+    # sitting there forever, so it is turned into a message and a failing exit.
+    exec "$nvim" --headless -u tests/init.lua \
+      -c "lua require('mini.test').setup()" \
+      -c "lua local ok, err = pcall(function() $run end) if not ok then io.stderr:write(tostring(err), string.char(10)) vim.cmd [[cquit 1]] end"
     ;;
   open)
     seed
-    exec nvim "$@"
+    fresh_cache
+    exec "$nvim" "$@"
     ;;
   reset)
     case "$sandbox" in
@@ -87,7 +113,7 @@ case "$cmd" in
     echo "$sandbox"
     ;;
   *)
-    sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
