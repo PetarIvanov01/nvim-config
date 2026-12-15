@@ -45,6 +45,8 @@ Run `:checkhealth kickstart` to verify all of the above at once — each optiona
 | `lua/custom/lazygit.lua` | `lazygit` float whose file keys open in this Neovim |
 | `lua/custom/buffer.lua` | Buffer delete that leaves its windows open |
 | `lua/custom/plugins/init.lua` | Auto-loads any extra plugin files dropped into `lua/custom/plugins/` |
+| `scripts/sandbox` | Runs this checkout against a throwaway data directory: the test suite, or an interactive Neovim |
+| `tests/` | mini.test cases, each run in a child Neovim that loads the full config |
 | `lua/kickstart/health.lua` | `:checkhealth kickstart` — Neovim version, required/optional external tools, and shell-profile resolution |
 
 ## Key notation
@@ -298,6 +300,26 @@ Folds are calculated from Treesitter syntax and start open, so files remain full
 Managed terminals open in Terminal-Normal mode in a 12-line bottom split, remain alive when hidden, and use Git Bash as an interactive login shell. `<leader>tf` is the same terminal at a second size: it moves onto a tab page of its own, where it fills the editor area, and the layout it came from waits untouched on the tab underneath. This lets terminal switching and window-navigation mappings work immediately; press `i` when you want to type. Floating commands close their window automatically when the command exits.
 
 Inside `lazygit`, `o` and `e` open the file under the cursor in this Neovim, in the window `<leader>gg` was pressed from, and the float closes with it. `lua/custom/lazygit.lua` arranges that: it writes a `lazygit` config with this instance's RPC address baked in and points `lazygit` at it with `LG_CONFIG_FILE`, next to the personal config in `%LOCALAPPDATA%\lazygit\config.yml`. Without it `o` hands the file to whatever application the extension is associated with, and `e` opens a second Neovim nested inside the float.
+
+## Testing in the sandbox
+
+`scripts/sandbox` starts Neovim with this checkout as its config but with data, state and cache under `~/.nvim-sandbox` instead of the real `nvim-data`. Nothing done there -- plugin updates, shada, undo files, logs, the saved theme -- reaches the everyday setup, and nothing from the everyday setup leaks into a test.
+
+| Command | Purpose |
+| --- | --- |
+| `scripts/sandbox test` | Run every test in `tests/` headless; exits non-zero when one fails |
+| `scripts/sandbox test tests/test_terminal.lua` | Run a single test file |
+| `scripts/sandbox open [args]` | Start an interactive Neovim in the sandbox, to try a change by hand |
+| `scripts/sandbox reset` | Delete the sandbox; the next run seeds it again |
+| `scripts/sandbox path` | Print where the sandbox lives |
+
+It is a Bash script: run it from Git Bash, or as `bash scripts/sandbox test` from PowerShell.
+
+The first run copies `site/` (plugins and treesitter parsers) and `mason/` from the real data directory, which takes a couple of minutes; after that the sandbox starts offline with the same pinned plugins. They are copied rather than linked, so `:lua vim.pack.update()` in the sandbox is a safe way to try a plugin update before doing it for real. Two things are shared all the same. The config is the checkout itself, so a plugin install or update inside the sandbox rewrites the tracked `nvim-pack-lock.json`. And Mason's launcher shims hold absolute paths, so the copied ones still start the language servers installed in the real data directory.
+
+The sandbox sits directly under the home directory on purpose: Neovim names each compiled-Lua cache file after the full path of its source, and a location a few directories deeper pushes those names past Windows' 260-character path limit. Set `NVIM_SANDBOX_DIR` to put it elsewhere.
+
+Tests use [mini.test](https://github.com/nvim-mini/mini.nvim/blob/main/TESTING.md), which is already installed as part of mini.nvim. Every case gets a fresh child Neovim started from `tests/init.lua`, which refuses to run outside the sandbox and then loads `init.lua` as a normal start would. `tests/helpers.lua` holds the shared setup. When a change adds a key or a command, add it to the lists in `tests/test_startup.lua`; when it adds behaviour, add a case next to the ones for that module.
 
 ## Plugin and maintenance commands
 
