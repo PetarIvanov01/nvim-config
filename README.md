@@ -101,7 +101,7 @@ Useful forms:
 | Normal | `<A-k>` | Move the current line up and reindent it |
 | Visual | `<A-j>` | Move the selected lines down and preserve the selection |
 | Visual | `<A-k>` | Move the selected lines up and preserve the selection |
-| Normal | `<Esc>` | Clear search highlighting |
+| Normal | `<Esc>` | Clear search highlighting and any multicursors |
 | Visual | `s` | Replace the selection, using Vim's `c` operation |
 
 ## Buffers
@@ -278,7 +278,15 @@ Neovim 0.13 has multiple cursors built in (`:help multicursor`). Place the curso
 | Normal | `]C` / `[C` | Jump to the next / previous cursor |
 | Normal | `q=` | Toggle follow mode, where motions move every cursor |
 | Normal | `gQ` | Bring back the previous set of cursors |
+| Normal | `g<C-a>` | Insert an ascending number at each cursor (1, 2, 3, …) |
+| Normal | `<C-LeftMouse>` | Add or remove a cursor where you click |
 | Normal | `<Esc>` | Clear all cursors (and the search highlight) |
+
+Three ways to use it:
+
+- **The same edit on several lines:** select them with `V` and `j`, press `Q`, then `I- <Esc>` puts `- ` in front of every line.
+- **Hand-picked places:** press `Q` at each spot, moving in between, then edit (`I`, `A`, `cw`, `dd`).
+- **Every match of a word:** with the cursor on the word, `zq*` places a cursor on each match and `gvc` changes them all.
 
 Neovim clears cursors with `<C-l>` by default, but that key focuses the window to the right here, so `<Esc>` in Normal mode does it instead (`lua/config/keymaps.lua`). `Q` no longer replays the last recorded macro; use `@@` or `@{register}` for that.
 

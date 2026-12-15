@@ -5,7 +5,7 @@
 | `i` / `a` | Insert before / after the cursor |
 | `I` / `A` | Insert at first nonblank / append at end of line |
 | `o` / `O` | Open a new line below / above |
-| `<Esc>` | Return to Normal mode; also clears search highlighting in this config |
+| `<Esc>` | Return to Normal mode; in Normal mode it clears search highlighting and multicursors in this config |
 | `v` / `V` / `<C-v>` | Character / line / block Visual mode |
 | `u` / `<C-r>` | Undo / redo |
 | `.` | Repeat the last change |
@@ -65,7 +65,7 @@
 | `*` / `#` | Search forward / backward for word under cursor |
 | `g*` / `g#` | Search current word without word boundaries |
 | `/\cword` / `/\Cword` | Force case-insensitive / case-sensitive search |
-| `:noh` | Clear search highlighting (`<Esc>` also does this here) |
+| `:noh` | Clear search highlighting (`<Esc>` also does this here, along with multicursors) |
 | `:vimgrep /pattern/g **/*` | Search files into the quickfix list |
 
 ## Substitute and replace
@@ -119,7 +119,7 @@ Because `clipboard=unnamedplus` is enabled, ordinary yanks and pastes also integ
 | `qa` | Start recording macro into register `a` |
 | `q` | Stop recording |
 | `@a` | Run macro `a` |
-| `@@` | Repeat the last executed macro |
+| `@@` | Repeat the last executed macro (`Q` did this before Neovim 0.13; it now places a multicursor) |
 | `10@a` | Run macro `a` ten times |
 | `:registers a` | Inspect macro `a` |
 | `:let @a='...'` | Replace macro `a` with explicit keystrokes/text |
@@ -288,9 +288,17 @@ On Neovim 0.12, inline diagnostics (`virtual_lines`, current line only) don't wr
 | `]C` / `[C` | Jump to the next / previous cursor |
 | `q=` | Toggle follow mode, where motions move every cursor |
 | `gQ` | Bring back the previous set of cursors |
+| `g<C-a>` | Insert an ascending number at each cursor (1, 2, 3, …) |
+| `<C-LeftMouse>` | Add or remove a cursor where you click |
 | `<Esc>` | Clear all cursors (and the search highlight) |
 
 Place the cursors, then edit as usual; `u` undoes every cursor's edit at once. `Q` no longer replays the last macro -- use `@@`.
+
+Three ways to use it:
+
+- **The same edit on several lines:** select them with `V` and `j`, press `Q`, then `I- <Esc>` puts `- ` in front of every line.
+- **Hand-picked places:** press `Q` at each spot, moving in between, then edit (`I`, `A`, `cw`, `dd`).
+- **Every match of a word:** with the cursor on the word, `zq*` places a cursor on each match and `gvc` changes them all.
 
 ## Visual Multi — multicursor
 
@@ -438,5 +446,6 @@ The `.` in `:.!command` is the current-line range. `%` means the entire file, an
 | `:help registers` | Register behavior |
 | `:help complex-repeat` | Macros |
 | `:help folding` | Fold commands |
+| `:help multicursor` | Built-in multiple cursors |
 | `:help vm-mappings` | Visual Multi mappings |
 | `<leader>sh` | Search help interactively with Telescope |
